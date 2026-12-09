@@ -257,6 +257,34 @@ section > h2 {
   padding-top: 10px;
 }
 
+/* The iPhone source: text on the left, one button per store on the right. */
+
+.card.source {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 16px;
+  scroll-margin-top: 24px;
+}
+
+.card.source > div:first-child {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card.source .actions {
+  flex: 1 1 auto;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.card.source .btn {
+  flex: 1 1 auto;
+}
+
 .tag {
   color: var(--ink-3);
   font-size: 14px;

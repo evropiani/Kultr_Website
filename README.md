@@ -5,7 +5,7 @@ The website for Kultr, a music player for Navidrome in the
 [Android](https://github.com/evropiani/Kultr_Android) and on
 [iPhone](https://github.com/evropiani/Kultr_iOS).
 
-One static page in the apps' cream look: plain HTML and CSS, no JavaScript, no
+Two static pages in the apps' cream look: plain HTML and CSS, no JavaScript, no
 build step, no web fonts and no third-party requests. Details about the apps
 live in their own READMEs, not here.
 
@@ -13,10 +13,11 @@ live in their own READMEs, not here.
 
 | Path | What it is |
 | --- | --- |
-| `site/index.html` | The page |
+| `site/index.html` | The Kultr page |
+| `site/apps.html` | More apps: Kinema, KTube, KultrDL, KSocial and Klean, with the iPhone source and Obtainium buttons |
 | `site/404.html` | The not-found page (absolute paths, since it is served for any missing URL) |
 | `site/assets/site.css` | All styles; light and dark follow the device |
-| `site/assets/img/` | The logo and screenshots (taken from the app repos) and the link-preview image |
+| `site/assets/img/` | The logo and screenshots (taken from the app repos) and the link-preview images; `apps/` holds the other apps' icons |
 | `site/announcements.json` | Announcements every K app shows; how to write one: [ANNOUNCEMENTS.md](ANNOUNCEMENTS.md) |
 | `scripts/check.mjs` | Fails if any local link or image is missing, or `announcements.json` has a mistake |
 

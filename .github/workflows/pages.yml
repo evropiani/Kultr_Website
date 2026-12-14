@@ -2,14 +2,21 @@ name: Deploy kultr.cc
 
 # Publishes site/ to GitHub Pages on every push to main. The site is plain
 # HTML, CSS and JS, so there is no build: check the links, upload, deploy.
+#
+# The announcements are written in the Website repository now (evropiani.com).
+# Apps that haven't updated still read kultr.cc/announcements.json, so each
+# run copies that file here and commits it when it changed. Every half hour
+# a scheduled run does only that, and deploys only if there was something new.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '27,57 * * * *'
 
 permissions:
-  contents: read
+  contents: write # commits the announcements copied from evropiani.com
   pages: write
   id-token: write
 
@@ -22,17 +29,62 @@ jobs:
   build:
     name: Check and package
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.announcements.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # so a commit can go on top of a newer main
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Copy the announcements from evropiani.com
+        id: announcements
+        env:
+          FROM: https://raw.githubusercontent.com/evropiani/Website/main/site/announcements.json
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          # Only a file that can be read and is valid replaces the one here.
+          if curl -fsSL --retry 3 --max-time 60 "$FROM" -o announcements.json.new \
+             && node scripts/feeds.mjs announcements announcements.json.new; then
+            mv announcements.json.new site/announcements.json
+          else
+            rm -f announcements.json.new
+            echo "::notice::Couldn't read valid announcements from the Website repository (it has to be public); site/announcements.json stays as it is."
+          fi
+
+          changed=false
+          if [ -n "$(git status --porcelain -- site/announcements.json)" ]; then
+            changed=true
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add site/announcements.json
+            git commit -q -m "Announcements: copy from evropiani.com"
+            # Someone may have pushed meanwhile; put this on top of that.
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+            echo "::notice::site/announcements.json updated from evropiani.com."
+          else
+            echo "site/announcements.json is unchanged."
+          fi
+
+          # Pushes and manual runs always deploy; the half-hourly run only
+          # when the announcements changed.
+          if [ "$EVENT" != "schedule" ] || [ "$changed" = true ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Every local link resolves
+        if: steps.announcements.outputs.deploy == 'true'
         run: node scripts/check.mjs
 
       - uses: actions/configure-pages@v5
+        if: steps.announcements.outputs.deploy == 'true'
         with:
           # Creates the Pages site if there is not one yet. If the token is
           # not allowed to, this fails with a clear message: turn Pages on
@@ -40,6 +92,7 @@ jobs:
           enablement: true
 
       - name: Point Pages at kultr.cc
+        if: steps.announcements.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -56,12 +109,14 @@ jobs:
           fi
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.announcements.outputs.deploy == 'true'
         with:
           path: site
 
   deploy:
     name: Deploy
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

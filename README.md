@@ -18,7 +18,7 @@ live in their own READMEs, not here.
 | `site/404.html` | The not-found page (absolute paths, since it is served for any missing URL) |
 | `site/assets/site.css` | All styles; light and dark follow the device |
 | `site/assets/img/` | The logo and screenshots (taken from the app repos) and the link-preview images; `apps/` holds the other apps' icons |
-| `site/announcements.json` | Announcements every K app shows; how to write one: [ANNOUNCEMENTS.md](ANNOUNCEMENTS.md) |
+| `site/announcements.json` | Announcements for apps that still read kultr.cc: a copy of the Website repository's, made by the deploy. Edit them there ([ANNOUNCEMENTS.md](ANNOUNCEMENTS.md)) |
 | `scripts/check.mjs` | Fails if any local link or image is missing, or `announcements.json` has a mistake |
 
 ## Previewing

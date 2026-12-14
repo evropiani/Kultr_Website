@@ -434,14 +434,11 @@ section > h2 + .card.source {
   margin-top: 0;
 }
 
-/* The smallest phones: leave Reddit to the footer so the header fits. */
+/* The smallest phones: a tighter header so it fits. */
 
 @media (max-width: 359px) {
   .top.wrap {
     gap: 10px;
     padding-inline: 16px;
-  }
-  .top a[href*='reddit'] {
-    display: none;
   }
 }
